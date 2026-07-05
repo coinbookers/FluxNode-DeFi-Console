@@ -201,3 +201,21 @@ function renderLogs(){
     logBox.innerHTML = "";
 
     networkState.logs.forEach(l => {
+
+        const div = document.createElement("div");
+        div.className = "log";
+        div.textContent = l;
+
+        logBox.appendChild(div);
+
+    });
+
+}
+
+// Initial render
+renderChain();
+
+</script>
+
+</body>
+</html>
