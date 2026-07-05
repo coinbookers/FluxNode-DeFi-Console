@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FluxNode DeFi Console</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#0b0f19;
+    color:#e5e7eb;
+}
+
+header{
+    padding:15px;
+    background:#111827;
+    text-align:center;
+    font-size:18px;
+}
+
+.container{
+    display:flex;
+    height:calc(100vh - 50px);
+}
+
+.left{
+    width:35%;
+    background:#0f172a;
+    padding:15px;
+    box-sizing:border-box;
+    border-right:1px solid #1f2937;
+}
+
+.right{
+    flex:1;
+    padding:15px;
+    overflow:auto;
+}
+
+input,button{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    border:none;
+    border-radius:6px;
+}
+
+button{
+    background:#22c55e;
+    cursor:pointer;
+    color:black;
+}
+
+button:hover{
+    background:#16a34a;
+}
+
+.item{
+    padding:10px;
+    margin-bottom:10px;
+    background:#1f2937;
+    border-radius:6px;
+    border-left:4px solid #22c55e;
+}
+
+.log{
+    font-family:monospace;
+    font-size:13px;
+    margin-bottom:6px;
+    padding:6px;
+    background:#111827;
+    border-left:3px solid #38bdf8;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>FluxNode DeFi Console</header>
+
+<div class="container">
+
+<div class="left">
+<h3>Create Transaction</h3>
+
+<input id="user" placeholder="User address">
+<input id="amount" type="number" placeholder="Amount">
+
+<button onclick="submitTx()">Submit to Network</button>
+<button onclick="processNetwork()">Process Network</button>
+<button onclick="clearAll()">Clear State</button>
+
+<div id="chainView"></div>
+</div>
+
+<div class="right">
+<h3>Network Activity Log</h3>
+<div id="log"></div>
+</div>
+
+</div>
+
+<script>
+
+// Central decentralized-style state
+const networkState = {
+    transactions: [],
+    logs: [],
+    processedCount: 0
+};
+
+// Logging system
+function logEvent(text){
+    networkState.logs.push(text);
+    renderLogs();
+}
+
+// Submit transaction
+function submitTx(){
+
+    const user = document.getElementById("user").value.trim();
+    const amount = Number(document.getElementById("amount").value);
+
+    if(!user || amount <= 0){
+        alert("Invalid transaction input");
+        return;
+    }
+
+    networkState.transactions.push({
+        id: networkState.transactions.length + 1,
+        user:user,
+        amount:amount,
+        status:"pending"
+    });
+
+    logEvent("Transaction queued for " + user);
+
+    document.getElementById("user").value = "";
+    document.getElementById("amount").value = "";
+
+    renderChain();
+}
+
+// Simulated DeFi processing layer
+function processNetwork(){
+
+    networkState.transactions.forEach(tx => {
+
+        if(tx.status === "pending"){
+            tx.status = "confirmed";
+            networkState.processedCount++;
+            logEvent("Confirmed transaction #" + tx.id);
+        }
+
+    });
+
+    renderChain();
+}
+
+// Reset system
+function clearAll(){
+
+    networkState.transactions = [];
+    networkState.logs = [];
+    networkState.processedCount = 0;
+
+    logEvent("Network reset executed");
+
+    renderChain();
+}
+
+// Render transaction chain
+function renderChain(){
+
+    const view = document.getElementById("chainView");
+    view.innerHTML = "";
+
+    networkState.transactions.forEach(tx => {
+
+        const box = document.createElement("div");
+        box.className = "item";
+
+        box.innerHTML =
+            "<strong>User:</strong> " + tx.user + "<br>" +
+            "<strong>Amount:</strong> " + tx.amount + "<br>" +
+            "<strong>Status:</strong> " + tx.status;
+
+        view.appendChild(box);
+
+    });
+
+}
+
+// Render logs
+function renderLogs(){
+
+    const logBox = document.getElementById("log");
+    logBox.innerHTML = "";
+
+    networkState.logs.forEach(l => {
